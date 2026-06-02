@@ -1,0 +1,35 @@
+topics:
+  - id: ia
+    nom: "Intelligence Artificielle"
+    emoji: "🤖"
+    queries:
+      - "artificial intelligence AI new model release 2026"
+      - "LLM GPT Claude Gemini news latest"
+
+  - id: automatisation
+    nom: "Automatisation"
+    emoji: "⚙️"
+    queries:
+      - "AI automation agents workflow tools 2026"
+      - "n8n Make Zapier automation news"
+
+  - id: obsidian
+    nom: "Obsidian & PKM"
+    emoji: "🗒️"
+    queries:
+      - "Obsidian md plugin update note-taking PKM"
+      - "personal knowledge management tools productivity 2026"
+
+  - id: nocode
+    nom: "No-code & Low-code"
+    emoji: "🔧"
+    queries:
+      - "no-code low-code tools Notion Bubble Webflow news"
+      - "Make Zapier no-code automation update 2026"
+
+  - id: startups
+    nom: "Startups Tech"
+    emoji: "🚀"
+    queries:
+      - "tech startup funding launch product 2026"
+      - "YCombinator seed series A tech startup news"

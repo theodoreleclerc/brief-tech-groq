@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""
+Brief tech quotidien — IA, Automatisation, Obsidian, No-code, Startups
+Usage:
+    python jobs/brief_tech.py morning [--dry-run]
+    python jobs/brief_tech.py evening [--dry-run]
+"""
+import sys
+import os
+import logging
+import argparse
+from datetime import date
+from pathlib import Path
+from dotenv import load_dotenv
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+load_dotenv(Path(__file__).parent.parent / ".env")
+
+import yaml
+from groq import Groq
+from tavily import TavilyClient
+
+from src.state import BriefTechState
+from src.donnees_news import fetch_tous_articles
+from src.synthese import rediger_synthese
+from src.email_sender import envoyer_brief
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s — %(message)s",
+    datefmt="%H:%M:%S",
+)
+logger = logging.getLogger("brief_tech")
+
+
+def run(session: str, dry_run: bool):
+    aujourd_hui = date.today()
+    logger.info(f"=== Brief Tech — {aujourd_hui} — {session} ===")
+
+    groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
+    tavily_client = TavilyClient(api_key=os.environ["TAVILY_API_KEY"])
+
+    config_path = Path(__file__).parent.parent / "config" / "topics.yaml"
+    with open(config_path) as f:
+        topics = yaml.safe_load(f)["topics"]
+
+    brief = BriefTechState(date=aujourd_hui, session=session, dry_run=dry_run)
+
+    logger.info(f"Fetch news ({len(topics)} topics)...")
+    brief.articles = fetch_tous_articles(tavily_client, topics)
+    logger.info(f"  {len(brief.articles)} articles au total")
+
+    logger.info("Rédaction de la synthèse (Groq)...")
+    brief.synthese_texte = rediger_synthese(brief, groq_client)
+
+    logger.info("\n" + "─" * 60)
+    print(brief.synthese_texte)
+    logger.info("─" * 60 + "\n")
+
+    if dry_run:
+        logger.info("MODE DRY-RUN — email non envoyé.")
+    else:
+        logger.info("Envoi de l'email...")
+        envoyer_brief(brief)
+        logger.info("Email envoyé.")
+
+    logger.info("=== Brief terminé ===")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Brief tech quotidien")
+    parser.add_argument("session", choices=["morning", "evening"])
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args()
+    run(args.session, args.dry_run)
+
+
+if __name__ == "__main__":
+    main()

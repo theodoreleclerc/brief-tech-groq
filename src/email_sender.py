@@ -10,16 +10,18 @@ logger = logging.getLogger(__name__)
 
 
 def _markdown_vers_html(texte: str) -> str:
-    """Convertit [titre](url) → lien HTML cliquable, ### → <h3>, ** → <b>, \n → <br>."""
-    # Liens markdown [texte](url)
+    """Convertit markdown → HTML."""
+    # Liens [texte](url)
     texte = re.sub(
         r'\[([^\]]+)\]\((https?://[^\)]+)\)',
         r'<a href="\2" style="color:#1e3a5f;font-weight:bold">\1</a>',
         texte
     )
     # Titres ### et ##
-    texte = re.sub(r'^### (.+)$', r'<h3 style="color:#1e3a5f;margin-top:20px">\1</h3>', texte, flags=re.MULTILINE)
-    texte = re.sub(r'^## (.+)$', r'<h2 style="color:#1e3a5f">\1</h2>', texte, flags=re.MULTILINE)
+    texte = re.sub(r'^### (.+)$', r'<h3 style="color:#1e3a5f;margin-top:24px;margin-bottom:8px">\1</h3>', texte, flags=re.MULTILINE)
+    texte = re.sub(r'^## (.+)$', r'<h2 style="color:#1e3a5f;margin-top:28px">\1</h2>', texte, flags=re.MULTILINE)
+    # Séparateurs --- → <hr>
+    texte = re.sub(r'^\s*---+\s*$', '<hr style="border:none;border-top:1px solid #e0e0e0;margin:16px 0">', texte, flags=re.MULTILINE)
     # Gras **texte**
     texte = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', texte)
     # Sauts de ligne

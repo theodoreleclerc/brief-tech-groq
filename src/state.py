@@ -12,6 +12,7 @@ class ArticleState:
     date: str
     topic_id: str
     topic_nom: str
+    preferred: bool = False
 
 
 @dataclass

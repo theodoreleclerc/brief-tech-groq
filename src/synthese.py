@@ -12,6 +12,7 @@ Ton style :
 - Tu cites le titre de l'article entre parenthèses comme source
 - Tu ne répètes pas les mêmes infos plusieurs fois
 - Si rien de notable pour un thème, tu l'omets plutôt que de remplir avec du vide
+- Les articles marqués ⭐ proviennent de sources de confiance — donne-leur légèrement plus de poids dans ta sélection, sans ignorer les autres
 - Langue : français"""
 
 
@@ -23,8 +24,10 @@ def _formater_articles(articles: list[ArticleState]) -> str:
     lignes = []
     for topic_nom, arts in par_topic.items():
         lignes.append(f"\n=== {topic_nom} ===")
-        for a in arts:
-            lignes.append(f"- [{a.date}] {a.titre}")
+        # Sources préférées en premier
+        for a in sorted(arts, key=lambda x: not x.preferred):
+            prefix = "⭐ " if a.preferred else "- "
+            lignes.append(f"{prefix}[{a.date}] {a.titre} ({a.source})")
             if a.extrait:
                 lignes.append(f"  {a.extrait[:250]}")
     return "\n".join(lignes)

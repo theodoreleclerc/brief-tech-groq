@@ -17,7 +17,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 load_dotenv(Path(__file__).parent.parent / ".env")
 
 import yaml
-from groq import Groq
 from tavily import TavilyClient
 
 from src.state import BriefTechState
@@ -37,7 +36,7 @@ def run(session: str, dry_run: bool):
     aujourd_hui = date.today()
     logger.info(f"=== Brief Tech — {aujourd_hui} — {session} ===")
 
-    groq_client = Groq(api_key=os.environ["GROQ_API_KEY"])
+    gemini_api_key = os.environ["GEMINI_API_KEY"]
     tavily_client = TavilyClient(api_key=os.environ["TAVILY_API_KEY"])
 
     config_path = Path(__file__).parent.parent / "config" / "topics.yaml"
@@ -50,8 +49,8 @@ def run(session: str, dry_run: bool):
     brief.articles, brief.preferred_articles = fetch_tous_articles(tavily_client, topics)
     logger.info(f"  {len(brief.articles)} articles généraux + {len(brief.preferred_articles)} articles prioritaires")
 
-    logger.info("Rédaction de la synthèse (Groq)...")
-    brief.synthese_texte = rediger_synthese(brief, groq_client, topics)
+    logger.info("Rédaction de la synthèse (Gemini)...")
+    brief.synthese_texte = rediger_synthese(brief, gemini_api_key, topics)
 
     logger.info("\n" + "─" * 60)
     print(brief.synthese_texte)

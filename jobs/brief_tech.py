@@ -22,7 +22,7 @@ from tavily import TavilyClient
 from src.state import BriefTechState
 from src.donnees_news import fetch_tous_articles
 from src.synthese import rediger_synthese
-from src.email_sender import envoyer_brief
+from src.email_sender import envoyer_brief, renvoyer_dernier_brief
 
 logging.basicConfig(
     level=logging.INFO,
@@ -70,8 +70,13 @@ def main():
     parser = argparse.ArgumentParser(description="Brief tech quotidien")
     parser.add_argument("session", choices=["morning", "evening"])
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--resend", action="store_true", help="Renvoie le dernier brief sans régénérer")
     args = parser.parse_args()
-    run(args.session, args.dry_run)
+
+    if args.resend:
+        renvoyer_dernier_brief(args.session)
+    else:
+        run(args.session, args.dry_run)
 
 
 if __name__ == "__main__":

@@ -46,9 +46,9 @@ def run(session: str, dry_run: bool):
 
     brief = BriefTechState(date=aujourd_hui, session=session, dry_run=dry_run)
 
-    logger.info(f"Fetch news ({len(topics)} topics)...")
-    brief.articles = fetch_tous_articles(tavily_client, topics)
-    logger.info(f"  {len(brief.articles)} articles au total")
+    logger.info(f"Fetch news ({len(topics)} topics + sources prioritaires)...")
+    brief.articles, brief.preferred_articles = fetch_tous_articles(tavily_client, topics)
+    logger.info(f"  {len(brief.articles)} articles généraux + {len(brief.preferred_articles)} articles prioritaires")
 
     logger.info("Rédaction de la synthèse (Groq)...")
     brief.synthese_texte = rediger_synthese(brief, groq_client, topics)

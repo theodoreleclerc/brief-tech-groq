@@ -17,6 +17,15 @@ Règles de format STRICTES :
 - Langue : français."""
 
 
+def _formater_preferred(articles: list[ArticleState]) -> str:
+    lignes = ["\n=== ⭐ ARTICLES SOURCES PRIORITAIRES (à répartir dans les bonnes sections) ==="]
+    for a in articles:
+        lignes.append(f"⭐ [{a.date}] {a.titre} ({a.source}) | URL: {a.url}")
+        if a.extrait:
+            lignes.append(f"  {a.extrait[:200]}")
+    return "\n".join(lignes)
+
+
 def _formater_articles(articles: list[ArticleState], topics: list[dict]) -> str:
     par_topic_id: dict[str, list[ArticleState]] = {}
     for a in articles:
@@ -28,27 +37,30 @@ def _formater_articles(articles: list[ArticleState], topics: list[dict]) -> str:
         arts = par_topic_id.get(tid, [])
         lignes.append(f"\n=== {topic['emoji']} {topic['nom']} ===")
         if not arts:
-            lignes.append("(aucun article collecté)")
+            lignes.append("(aucun article collecté pour ce thème)")
             continue
-        for a in sorted(arts, key=lambda x: not x.preferred):
-            prefix = "⭐ " if a.preferred else "- "
-            lignes.append(f"{prefix}[{a.date}] {a.titre} | URL: {a.url}")
+        for a in arts:
+            lignes.append(f"- [{a.date}] {a.titre} | URL: {a.url}")
             if a.extrait:
-                lignes.append(f"  {a.extrait[:250]}")
+                lignes.append(f"  {a.extrait[:200]}")
     return "\n".join(lignes)
 
 
 def _construire_prompt(brief: BriefTechState, topics: list[dict]) -> str:
     date_str = brief.date.strftime("%d/%m/%Y")
-    articles_texte = _formater_articles(brief.articles, topics)
     noms = ", ".join(f"{t['emoji']} {t['nom']}" for t in topics)
+
+    preferred_texte = _formater_preferred(brief.preferred_articles) if brief.preferred_articles else ""
+    articles_texte = _formater_articles(brief.articles, topics)
 
     return (
         f"Brief Tech — {date_str}\n\n"
         f"Thèmes à couvrir OBLIGATOIREMENT : {noms}\n\n"
-        f"Articles collectés :\n{articles_texte}\n\n"
-        "Rédige le brief. Pour chaque point, développe en 2-3 phrases minimum : contexte, ce qui se passe, pourquoi c'est notable. "
-        "Cite la source avec [titre](url) directement après l'idée concernée."
+        f"{preferred_texte}\n\n"
+        f"Articles généraux par thème :\n{articles_texte}\n\n"
+        "Rédige le brief. Intègre les articles ⭐ dans les sections les plus pertinentes. "
+        "Pour chaque point, développe en 2-3 phrases : contexte, ce qui se passe, pourquoi c'est notable. "
+        "Cite chaque source avec [titre](url) directement après l'idée."
     )
 
 

@@ -20,5 +20,6 @@ class BriefTechState:
     date: date
     session: str  # "morning" ou "evening"
     articles: list[ArticleState] = field(default_factory=list)
+    preferred_articles: list[ArticleState] = field(default_factory=list)
     synthese_texte: str = ""
     dry_run: bool = False

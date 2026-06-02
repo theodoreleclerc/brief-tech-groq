@@ -51,7 +51,7 @@ def run(session: str, dry_run: bool):
     logger.info(f"  {len(brief.articles)} articles au total")
 
     logger.info("Rédaction de la synthèse (Groq)...")
-    brief.synthese_texte = rediger_synthese(brief, groq_client)
+    brief.synthese_texte = rediger_synthese(brief, groq_client, topics)
 
     logger.info("\n" + "─" * 60)
     print(brief.synthese_texte)

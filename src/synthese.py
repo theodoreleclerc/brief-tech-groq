@@ -1,5 +1,5 @@
 import logging
-from groq import Groq
+from google import genai
 from src.state import BriefTechState, ArticleState
 
 logger = logging.getLogger(__name__)
@@ -49,7 +49,6 @@ def _formater_articles(articles: list[ArticleState], topics: list[dict]) -> str:
 def _construire_prompt(brief: BriefTechState, topics: list[dict]) -> str:
     date_str = brief.date.strftime("%d/%m/%Y")
     noms = ", ".join(f"{t['emoji']} {t['nom']}" for t in topics)
-
     preferred_texte = _formater_preferred(brief.preferred_articles) if brief.preferred_articles else ""
     articles_texte = _formater_articles(brief.articles, topics)
 
@@ -64,20 +63,21 @@ def _construire_prompt(brief: BriefTechState, topics: list[dict]) -> str:
     )
 
 
-def rediger_synthese(brief: BriefTechState, client: Groq, topics: list[dict] = None) -> str:
+def rediger_synthese(brief: BriefTechState, api_key: str, topics: list[dict] = None) -> str:
     topics = topics or []
     prompt = _construire_prompt(brief, topics)
     try:
-        response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
-            messages=[
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": prompt},
-            ],
-            temperature=0.4,
-            max_tokens=3000,
+        client = genai.Client(api_key=api_key)
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=prompt,
+            config=genai.types.GenerateContentConfig(
+                system_instruction=SYSTEM_PROMPT,
+                temperature=0.4,
+                max_output_tokens=3000,
+            ),
         )
-        return response.choices[0].message.content.strip()
+        return response.text.strip()
     except Exception as e:
-        logger.error(f"Erreur Groq: {e}")
+        logger.error(f"Erreur Gemini: {e}")
         return f"[Erreur de synthèse: {e}]"

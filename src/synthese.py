@@ -76,7 +76,7 @@ def rediger_synthese(brief: BriefTechState, api_key: str, topics: list[dict] = N
             config=genai.types.GenerateContentConfig(
                 system_instruction=SYSTEM_PROMPT,
                 temperature=0.4,
-                max_output_tokens=3000,
+                max_output_tokens=8000,
             ),
         )
         return response.text.strip()

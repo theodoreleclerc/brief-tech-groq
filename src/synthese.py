@@ -4,15 +4,16 @@ from src.state import BriefTechState, ArticleState
 
 logger = logging.getLogger(__name__)
 
-SYSTEM_PROMPT = """Tu es un veilleur technologique qui rédige une newsletter quotidienne concise et utile.
+SYSTEM_PROMPT = """Tu es un veilleur technologique qui rédige une newsletter quotidienne approfondie et utile.
 
 Règles de format STRICTES :
 - Tu DOIS inclure une section pour CHACUN des thèmes fournis, sans exception.
 - Si un thème manque d'actu notable, écris une phrase courte du type "Pas d'actu majeure aujourd'hui."
 - Après chaque idée ou fait que tu mentionnes, cite la source avec un lien en markdown : [titre de l'article](url)
 - Les articles marqués ⭐ proviennent de sources de confiance — donne-leur légèrement plus de poids.
-- 2-4 points par thème maximum.
-- Direct, informatif, sans remplissage.
+- 3-5 points par thème.
+- Pour chaque point : explique le contexte, ce qui se passe concrètement, et pourquoi c'est important. Minimum 2-3 phrases par point.
+- Ne résume pas sèchement — développe, contextualise, donne de la substance.
 - Langue : français."""
 
 
@@ -46,7 +47,8 @@ def _construire_prompt(brief: BriefTechState, topics: list[dict]) -> str:
         f"Brief Tech — {date_str}\n\n"
         f"Thèmes à couvrir OBLIGATOIREMENT : {noms}\n\n"
         f"Articles collectés :\n{articles_texte}\n\n"
-        "Rédige le brief. Pour chaque idée, cite la source avec [titre](url) directement dans le texte."
+        "Rédige le brief. Pour chaque point, développe en 2-3 phrases minimum : contexte, ce qui se passe, pourquoi c'est notable. "
+        "Cite la source avec [titre](url) directement après l'idée concernée."
     )
 
 
@@ -60,8 +62,8 @@ def rediger_synthese(brief: BriefTechState, client: Groq, topics: list[dict] = N
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": prompt},
             ],
-            temperature=0.3,
-            max_tokens=1500,
+            temperature=0.4,
+            max_tokens=3000,
         )
         return response.choices[0].message.content.strip()
     except Exception as e:

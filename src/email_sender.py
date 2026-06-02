@@ -28,11 +28,12 @@ def _construire_html(brief: BriefTechState) -> str:
 
     sources_html = ""
     for topic_nom, arts in par_topic.items():
-        liens = "".join(
-            f"<li><a href='{a.url}' style='color:#1e3a5f'>{a.titre}</a>"
-            f"{'<span style=\"color:#888\"> (' + a.date + ')</span>' if a.date else ''}</li>"
-            for a in arts if a.url
-        )
+        liens = ""
+        for a in arts:
+            if not a.url:
+                continue
+            date_span = f"<span style='color:#888'> ({a.date})</span>" if a.date else ""
+            liens += f"<li><a href='{a.url}' style='color:#1e3a5f'>{a.titre}</a>{date_span}</li>"
         if liens:
             sources_html += (
                 f"<div style='margin-bottom:10px'>"

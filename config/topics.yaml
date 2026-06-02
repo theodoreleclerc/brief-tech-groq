@@ -6,12 +6,12 @@ topics:
       - "artificial intelligence AI new model release 2026"
       - "LLM GPT Claude Gemini news latest"
 
-  - id: automatisation
-    nom: "Automatisation"
-    emoji: "⚙️"
+  - id: machine_learning
+    nom: "Machine Learning"
+    emoji: "🧠"
     queries:
-      - "AI automation agents workflow tools 2026"
-      - "n8n Make Zapier automation news"
+      - "machine learning research paper breakthrough 2026"
+      - "deep learning neural network new technique training"
 
   - id: obsidian
     nom: "Obsidian & PKM"
@@ -20,16 +20,16 @@ topics:
       - "Obsidian md plugin update note-taking PKM"
       - "personal knowledge management tools productivity 2026"
 
-  - id: nocode
-    nom: "No-code & Low-code"
-    emoji: "🔧"
+  - id: github
+    nom: "Repos GitHub"
+    emoji: "🐙"
     queries:
-      - "no-code low-code tools Notion Bubble Webflow news"
-      - "Make Zapier no-code automation update 2026"
+      - "trending GitHub repository open source release 2026"
+      - "new open source tool developer GitHub launch"
 
-  - id: startups
-    nom: "Startups Tech"
-    emoji: "🚀"
+  - id: tech
+    nom: "Tech"
+    emoji: "💻"
     queries:
-      - "tech startup funding launch product 2026"
-      - "YCombinator seed series A tech startup news"
+      - "technology news product launch software 2026"
+      - "developer tools programming language framework release"

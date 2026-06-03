@@ -5,7 +5,7 @@ import logging
 import os
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from datetime import date
+from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from src.state import BriefTechState
 
@@ -28,6 +28,35 @@ def _init_db():
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )"""
     )
+    conn.execute(
+        """CREATE TABLE IF NOT EXISTS articles_envoyes (
+            url TEXT PRIMARY KEY,
+            envoye_le TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )"""
+    )
+    conn.commit()
+    conn.close()
+
+
+def get_urls_deja_envoyees() -> set[str]:
+    """Retourne toutes les URLs d'articles déjà envoyés dans un brief précédent."""
+    _init_db()
+    conn = sqlite3.connect(DB_PATH)
+    rows = conn.execute("SELECT url FROM articles_envoyes").fetchall()
+    conn.close()
+    return {row[0] for row in rows}
+
+
+def marquer_articles_envoyes(urls: list[str]):
+    """Enregistre les URLs des articles envoyés pour éviter les répétitions futures."""
+    if not urls:
+        return
+    _init_db()
+    conn = sqlite3.connect(DB_PATH)
+    conn.executemany(
+        "INSERT OR IGNORE INTO articles_envoyes (url) VALUES (?)",
+        [(url,) for url in urls],
+    )
     conn.commit()
     conn.close()
 
@@ -41,6 +70,25 @@ def deja_envoye(date_brief: date, session: str) -> bool:
     ).fetchone()
     conn.close()
     return row is not None
+
+
+def get_dernier_envoi_datetime() -> datetime:
+    """Retourne le datetime du dernier brief envoyé (toutes sessions), ou 24h ago si aucun."""
+    _init_db()
+    conn = sqlite3.connect(DB_PATH)
+    row = conn.execute(
+        "SELECT created_at FROM envois ORDER BY created_at DESC LIMIT 1"
+    ).fetchone()
+    conn.close()
+    if row and row[0]:
+        try:
+            dt = datetime.fromisoformat(row[0])
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt
+        except (ValueError, TypeError):
+            pass
+    return datetime.now(timezone.utc) - timedelta(hours=24)
 
 
 def get_dernier_brief(session: str) -> tuple[str, str] | None:

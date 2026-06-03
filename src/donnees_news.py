@@ -88,12 +88,14 @@ def fetch_articles_topic(topic: dict) -> list[ArticleState]:
     return articles
 
 
-def fetch_tous_articles(topics: list[dict]) -> tuple[list[ArticleState], list[ArticleState]]:
-    """Retourne (articles_par_topic, articles_preferred)."""
-    preferred = fetch_preferred_sources()
+def fetch_tous_articles(topics: list[dict], urls_deja_envoyees: set[str] | None = None) -> tuple[list[ArticleState], list[ArticleState]]:
+    """Retourne (articles_par_topic, articles_preferred) — exclut les URLs déjà envoyées."""
+    exclus = urls_deja_envoyees or set()
+
+    preferred = [a for a in fetch_preferred_sources() if a.url not in exclus]
 
     tous = []
-    urls_vus = {a.url for a in preferred}
+    urls_vus = exclus | {a.url for a in preferred}
     for topic in topics:
         for a in fetch_articles_topic(topic):
             if a.url not in urls_vus:

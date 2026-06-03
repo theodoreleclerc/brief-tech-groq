@@ -21,7 +21,7 @@ import yaml
 from src.state import BriefTechState
 from src.donnees_news import fetch_tous_articles
 from src.synthese import rediger_synthese
-from src.email_sender import envoyer_brief, renvoyer_dernier_brief, deja_envoye
+from src.email_sender import envoyer_brief, renvoyer_dernier_brief, deja_envoye, get_urls_deja_envoyees, marquer_articles_envoyes
 
 logging.basicConfig(
     level=logging.INFO,
@@ -47,8 +47,9 @@ def run(session: str, dry_run: bool):
 
     brief = BriefTechState(date=aujourd_hui, session=session, dry_run=dry_run)
 
-    logger.info(f"Fetch news ({len(topics)} topics + sources prioritaires)...")
-    brief.articles, brief.preferred_articles = fetch_tous_articles(topics)
+    urls_deja_envoyees = get_urls_deja_envoyees()
+    logger.info(f"Fetch news ({len(topics)} topics + sources prioritaires) — {len(urls_deja_envoyees)} URLs exclues...")
+    brief.articles, brief.preferred_articles = fetch_tous_articles(topics, urls_deja_envoyees)
     logger.info(f"  {len(brief.articles)} articles généraux + {len(brief.preferred_articles)} articles prioritaires")
 
     logger.info("Rédaction de la synthèse (Gemini)...")
@@ -63,7 +64,9 @@ def run(session: str, dry_run: bool):
     else:
         logger.info("Envoi de l'email...")
         envoyer_brief(brief)
-        logger.info("Email envoyé.")
+        toutes_urls = [a.url for a in brief.articles + brief.preferred_articles if a.url]
+        marquer_articles_envoyes(toutes_urls)
+        logger.info(f"Email envoyé — {len(toutes_urls)} URLs marquées.")
 
     logger.info("=== Brief terminé ===")
 

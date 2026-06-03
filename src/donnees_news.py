@@ -18,13 +18,13 @@ PREFERRED_DOMAINS = [
     "therundown.ai",
 ]
 
-PREFERRED_QUERY = "artificial intelligence tech tool launch investment fund finance"
+PREFERRED_QUERY = "AI tech news"
 
 
-def _search(query: str, max_results: int) -> list[dict]:
+def _search(query: str, max_results: int, timelimit: str = "d") -> list[dict]:
     try:
         results = []
-        for r in DDGS().news(query, max_results=max_results, timelimit="d"):
+        for r in DDGS().news(query, max_results=max_results, timelimit=timelimit):
             results.append({
                 "title":          r.get("title", ""),
                 "url":            r.get("url", ""),
@@ -38,13 +38,19 @@ def _search(query: str, max_results: int) -> list[dict]:
         return []
 
 
+def _search_with_fallback(query: str, max_results: int) -> list[dict]:
+    """Essaie 24h d'abord, repasse à 1 semaine si aucun résultat."""
+    results = _search(query, max_results, timelimit="d")
+    if not results:
+        results = _search(query, max_results, timelimit="w")
+    return results
+
+
 def fetch_preferred_sources() -> list[ArticleState]:
-    """Une recherche dédiée par source prioritaire pour maximiser la couverture."""
     articles = []
     vus = set()
     for domain in PREFERRED_DOMAINS:
-        # DDG ne supporte pas site:, on inclut le domaine dans la query
-        results = _search(f"{PREFERRED_QUERY} {domain}", MAX_PAR_SOURCE)
+        results = _search_with_fallback(f"{PREFERRED_QUERY} {domain}", MAX_PAR_SOURCE)
         for r in results:
             url = r.get("url", "")
             if url in vus:
@@ -68,7 +74,7 @@ def fetch_articles_topic(topic: dict) -> list[ArticleState]:
     vus = set()
     articles = []
     for query in topic.get("queries", []):
-        for r in _search(query, MAX_PAR_QUERY):
+        for r in _search_with_fallback(query, MAX_PAR_QUERY):
             url = r.get("url", "")
             if url in vus:
                 continue

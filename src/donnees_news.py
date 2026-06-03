@@ -24,7 +24,7 @@ PREFERRED_QUERY = "artificial intelligence tech tool launch investment fund fina
 def _search(query: str, max_results: int) -> list[dict]:
     try:
         results = []
-        for r in DDGS().news(query, max_results=max_results, timelimit="w"):
+        for r in DDGS().news(query, max_results=max_results, timelimit="d"):
             results.append({
                 "title":          r.get("title", ""),
                 "url":            r.get("url", ""),

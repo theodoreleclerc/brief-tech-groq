@@ -3,36 +3,38 @@ topics:
     nom: "Intelligence Artificielle"
     emoji: "🤖"
     queries:
-      - "AI agent LLM new model release announcement"
-      - "Claude GPT Gemini Mistral new feature capability"
-      - "AI tool finance investment workflow productivity"
+      - "new AI model release announcement capabilities benchmark"
+      - "AI agent autonomous task workflow tool productivity"
+      - "Claude GPT Gemini Mistral update feature release"
+      - "AI tool finance investment fund workflow automation"
 
   - id: machine_learning
     nom: "Machine Learning"
     emoji: "🧠"
     queries:
-      - "machine learning breakthrough research application"
-      - "ML model training inference optimization release"
-      - "AI machine learning finance data analysis tool"
+      - "machine learning research breakthrough practical application"
+      - "open source ML model release training inference"
+      - "AI ML finance data analysis prediction tool"
 
   - id: obsidian
     nom: "Obsidian"
     emoji: "🗒️"
     queries:
-      - "Obsidian md plugin update release new feature"
-      - "Obsidian vault workflow tip community update"
+      - "Obsidian plugin release update new feature"
+      - "Obsidian workflow knowledge management productivity tip"
+      - "Obsidian vault template community plugin"
 
   - id: github
     nom: "Repos GitHub"
     emoji: "🐙"
     queries:
-      - "trending GitHub open source AI tool repository"
-      - "new GitHub project developer finance AI release"
+      - "GitHub trending open source AI tool new repository"
+      - "open source developer tool automation release"
 
   - id: tech
     nom: "Tech"
     emoji: "💻"
     queries:
-      - "tech product launch software API developer tool"
-      - "fintech AI automation investment fund technology"
-      - "SaaS platform productivity tool announcement"
+      - "fintech AI automation investment fund software launch"
+      - "tech product API developer tool SaaS launch"
+      - "startup funding product release technology announcement"

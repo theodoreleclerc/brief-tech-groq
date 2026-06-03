@@ -17,7 +17,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 load_dotenv(Path(__file__).parent.parent / ".env")
 
 import yaml
-from tavily import TavilyClient
 
 from src.state import BriefTechState
 from src.donnees_news import fetch_tous_articles
@@ -41,7 +40,6 @@ def run(session: str, dry_run: bool):
         return
 
     gemini_api_key = os.environ["GEMINI_API_KEY"]
-    tavily_client = TavilyClient(api_key=os.environ["TAVILY_API_KEY"])
 
     config_path = Path(__file__).parent.parent / "config" / "topics.yaml"
     with open(config_path) as f:
@@ -50,7 +48,7 @@ def run(session: str, dry_run: bool):
     brief = BriefTechState(date=aujourd_hui, session=session, dry_run=dry_run)
 
     logger.info(f"Fetch news ({len(topics)} topics + sources prioritaires)...")
-    brief.articles, brief.preferred_articles = fetch_tous_articles(tavily_client, topics)
+    brief.articles, brief.preferred_articles = fetch_tous_articles(topics)
     logger.info(f"  {len(brief.articles)} articles généraux + {len(brief.preferred_articles)} articles prioritaires")
 
     logger.info("Rédaction de la synthèse (Gemini)...")

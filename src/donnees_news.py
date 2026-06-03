@@ -1,5 +1,5 @@
 import logging
-from tavily import TavilyClient
+from ddgs import DDGS
 from src.state import ArticleState
 
 logger = logging.getLogger(__name__)
@@ -11,7 +11,6 @@ DAYS = 2
 
 PREFERRED_DOMAINS = [
     "tldr.tech",
-    "alphavantage.co",
     "thedeepview.co",
     "therundown.ai",
     "sebastianraschka.com",
@@ -20,34 +19,33 @@ PREFERRED_DOMAINS = [
     "changelog.com",
 ]
 
-# Requête générale pour extraire le contenu récent de chaque newsletter
 PREFERRED_QUERY = "artificial intelligence machine learning technology developer tools"
 
 
-def _search(client: TavilyClient, query: str, max_results: int,
-            include_domains: list[str] | None = None) -> list[dict]:
-    kwargs = dict(
-        query=query,
-        max_results=max_results,
-        search_depth="advanced",
-        topic="news",
-        days=DAYS,
-    )
-    if include_domains:
-        kwargs["include_domains"] = include_domains
+def _search(query: str, max_results: int) -> list[dict]:
     try:
-        return client.search(**kwargs).get("results", [])
+        results = []
+        for r in DDGS().news(query, max_results=max_results):
+            results.append({
+                "title":          r.get("title", ""),
+                "url":            r.get("url", ""),
+                "content":        r.get("body", "")[:300],
+                "source":         r.get("source", ""),
+                "published_date": r.get("date", "")[:10],
+            })
+        return results
     except Exception as e:
-        logger.error(f"Erreur Tavily ({query[:40]}...): {e}")
+        logger.error(f"Erreur DDG ({query[:40]}...): {e}")
         return []
 
 
-def fetch_preferred_sources(client: TavilyClient) -> list[ArticleState]:
+def fetch_preferred_sources() -> list[ArticleState]:
     """Une recherche dédiée par source prioritaire pour maximiser la couverture."""
     articles = []
     vus = set()
     for domain in PREFERRED_DOMAINS:
-        results = _search(client, PREFERRED_QUERY, MAX_PAR_SOURCE, [domain])
+        # DDG ne supporte pas site:, on inclut le domaine dans la query
+        results = _search(f"{PREFERRED_QUERY} {domain}", MAX_PAR_SOURCE)
         for r in results:
             url = r.get("url", "")
             if url in vus:
@@ -67,11 +65,11 @@ def fetch_preferred_sources(client: TavilyClient) -> list[ArticleState]:
     return articles
 
 
-def fetch_articles_topic(client: TavilyClient, topic: dict) -> list[ArticleState]:
+def fetch_articles_topic(topic: dict) -> list[ArticleState]:
     vus = set()
     articles = []
     for query in topic.get("queries", []):
-        for r in _search(client, query, MAX_PAR_QUERY):
+        for r in _search(query, MAX_PAR_QUERY):
             url = r.get("url", "")
             if url in vus:
                 continue
@@ -91,14 +89,14 @@ def fetch_articles_topic(client: TavilyClient, topic: dict) -> list[ArticleState
     return articles
 
 
-def fetch_tous_articles(client: TavilyClient, topics: list[dict]) -> tuple[list[ArticleState], list[ArticleState]]:
+def fetch_tous_articles(topics: list[dict]) -> tuple[list[ArticleState], list[ArticleState]]:
     """Retourne (articles_par_topic, articles_preferred)."""
-    preferred = fetch_preferred_sources(client)
+    preferred = fetch_preferred_sources()
 
     tous = []
     urls_vus = {a.url for a in preferred}
     for topic in topics:
-        for a in fetch_articles_topic(client, topic):
+        for a in fetch_articles_topic(topic):
             if a.url not in urls_vus:
                 urls_vus.add(a.url)
                 tous.append(a)

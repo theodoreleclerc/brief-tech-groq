@@ -3,6 +3,7 @@ name: Brief Tech Quotidien
 on:
   schedule:
     - cron: '0 7 * * *'   # 9h Paris (été) — 8h Paris (hiver)
+    - cron: '0 8 * * *'   # rattrapage : 10h Paris (été) — 9h Paris (hiver)
   workflow_dispatch:
     inputs:
       session:
@@ -33,6 +34,21 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Prepare data directory
+        run: mkdir -p data
+
+      - name: Set cache date
+        id: date
+        run: echo "date=$(date -u +%Y-%m-%d)" >> $GITHUB_OUTPUT
+
+      - name: Restore deduplication cache
+        uses: actions/cache@v4
+        with:
+          path: data/etat.sqlite
+          key: brief-tech-${{ steps.date.outputs.date }}-${{ github.run_id }}
+          restore-keys: |
+            brief-tech-${{ steps.date.outputs.date }}-
+
       - name: Determine session
         id: ctx
         run: |
@@ -40,12 +56,7 @@ jobs:
             echo "session=${{ github.event.inputs.session }}" >> $GITHUB_OUTPUT
             echo "dry_run=${{ github.event.inputs.dry_run }}" >> $GITHUB_OUTPUT
           else
-            HOUR=$(date -u +%H)
-            if [ "$HOUR" = "07" ]; then
-              echo "session=morning" >> $GITHUB_OUTPUT
-            else
-              echo "session=evening" >> $GITHUB_OUTPUT
-            fi
+            echo "session=morning" >> $GITHUB_OUTPUT
             echo "dry_run=false" >> $GITHUB_OUTPUT
           fi
 
@@ -58,6 +69,7 @@ jobs:
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           EMAIL_DESTINATAIRES: ${{ secrets.EMAIL_DESTINATAIRES }}
+          LOG_LEVEL: INFO
         run: |
           SESSION=${{ steps.ctx.outputs.session }}
           if [ "${{ steps.ctx.outputs.dry_run }}" = "true" ]; then

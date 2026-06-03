@@ -22,7 +22,7 @@ from tavily import TavilyClient
 from src.state import BriefTechState
 from src.donnees_news import fetch_tous_articles
 from src.synthese import rediger_synthese
-from src.email_sender import envoyer_brief, renvoyer_dernier_brief
+from src.email_sender import envoyer_brief, renvoyer_dernier_brief, deja_envoye
 
 logging.basicConfig(
     level=logging.INFO,
@@ -35,6 +35,10 @@ logger = logging.getLogger("brief_tech")
 def run(session: str, dry_run: bool):
     aujourd_hui = date.today()
     logger.info(f"=== Brief Tech — {aujourd_hui} — {session} ===")
+
+    if not dry_run and deja_envoye(aujourd_hui, session):
+        logger.info("Brief déjà envoyé aujourd'hui pour cette session — arrêt.")
+        return
 
     gemini_api_key = os.environ["GEMINI_API_KEY"]
     tavily_client = TavilyClient(api_key=os.environ["TAVILY_API_KEY"])

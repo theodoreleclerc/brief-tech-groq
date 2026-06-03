@@ -32,6 +32,17 @@ def _init_db():
     conn.close()
 
 
+def deja_envoye(date_brief: date, session: str) -> bool:
+    _init_db()
+    conn = sqlite3.connect(DB_PATH)
+    row = conn.execute(
+        "SELECT 1 FROM envois WHERE date=? AND session=?",
+        (date_brief.isoformat(), session),
+    ).fetchone()
+    conn.close()
+    return row is not None
+
+
 def get_dernier_brief(session: str) -> tuple[str, str] | None:
     """Retourne (sujet, html) du dernier brief envoyé pour cette session, ou None."""
     _init_db()

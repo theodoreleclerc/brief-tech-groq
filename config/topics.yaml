@@ -3,33 +3,36 @@ topics:
     nom: "Intelligence Artificielle"
     emoji: "🤖"
     queries:
-      - "artificial intelligence AI new model release"
-      - "LLM GPT Claude Gemini news latest"
+      - "AI agent LLM new model release announcement"
+      - "Claude GPT Gemini Mistral new feature capability"
+      - "AI tool finance investment workflow productivity"
 
   - id: machine_learning
     nom: "Machine Learning"
     emoji: "🧠"
     queries:
-      - "machine learning research paper breakthrough"
-      - "deep learning neural network new technique"
+      - "machine learning breakthrough research application"
+      - "ML model training inference optimization release"
+      - "AI machine learning finance data analysis tool"
 
   - id: obsidian
-    nom: "Obsidian & PKM"
+    nom: "Obsidian"
     emoji: "🗒️"
     queries:
-      - "Obsidian md plugin update note-taking PKM"
-      - "personal knowledge management tools productivity"
+      - "Obsidian md plugin update release new feature"
+      - "Obsidian vault workflow tip community update"
 
   - id: github
     nom: "Repos GitHub"
     emoji: "🐙"
     queries:
-      - "trending GitHub repository open source release"
-      - "new open source tool developer GitHub launch"
+      - "trending GitHub open source AI tool repository"
+      - "new GitHub project developer finance AI release"
 
   - id: tech
     nom: "Tech"
     emoji: "💻"
     queries:
-      - "technology news product launch software developer"
-      - "developer tools programming language framework release"
+      - "tech product launch software API developer tool"
+      - "fintech AI automation investment fund technology"
+      - "SaaS platform productivity tool announcement"

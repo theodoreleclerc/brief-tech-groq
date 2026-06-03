@@ -9,16 +9,16 @@ MAX_PAR_SOURCE = 3
 MAX_PAR_TOPIC = 8
 
 PREFERRED_DOMAINS = [
-    "tldr.tech",
-    "thedeepview.co",
+    "venturebeat.com",
+    "techcrunch.com",
+    "huggingface.co",
+    "producthunt.com",
+    "wired.com",
+    "theverge.com",
     "therundown.ai",
-    "sebastianraschka.com",
-    "substack.com",
-    "developassion.com",
-    "changelog.com",
 ]
 
-PREFERRED_QUERY = "artificial intelligence machine learning technology developer tools"
+PREFERRED_QUERY = "artificial intelligence tech tool launch investment fund finance"
 
 
 def _search(query: str, max_results: int) -> list[dict]:

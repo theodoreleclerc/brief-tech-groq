@@ -3,7 +3,6 @@ name: Brief Tech Quotidien
 on:
   schedule:
     - cron: '0 7 * * *'   # 9h Paris (été) — 8h Paris (hiver)
-    - cron: '0 8 * * *'   # rattrapage : 10h Paris (été) — 9h Paris (hiver)
   workflow_dispatch:
     inputs:
       session:

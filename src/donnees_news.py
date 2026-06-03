@@ -7,7 +7,6 @@ logger = logging.getLogger(__name__)
 MAX_PAR_QUERY = 5
 MAX_PAR_SOURCE = 3
 MAX_PAR_TOPIC = 8
-DAYS = 2
 
 PREFERRED_DOMAINS = [
     "tldr.tech",
@@ -25,7 +24,7 @@ PREFERRED_QUERY = "artificial intelligence machine learning technology developer
 def _search(query: str, max_results: int) -> list[dict]:
     try:
         results = []
-        for r in DDGS().news(query, max_results=max_results):
+        for r in DDGS().news(query, max_results=max_results, timelimit="w"):
             results.append({
                 "title":          r.get("title", ""),
                 "url":            r.get("url", ""),

@@ -3,33 +3,33 @@ topics:
     nom: "Intelligence Artificielle"
     emoji: "🤖"
     queries:
-      - "artificial intelligence AI new model release 2026"
+      - "artificial intelligence AI new model release"
       - "LLM GPT Claude Gemini news latest"
 
   - id: machine_learning
     nom: "Machine Learning"
     emoji: "🧠"
     queries:
-      - "machine learning research paper breakthrough 2026"
-      - "deep learning neural network new technique training"
+      - "machine learning research paper breakthrough"
+      - "deep learning neural network new technique"
 
   - id: obsidian
     nom: "Obsidian & PKM"
     emoji: "🗒️"
     queries:
       - "Obsidian md plugin update note-taking PKM"
-      - "personal knowledge management tools productivity 2026"
+      - "personal knowledge management tools productivity"
 
   - id: github
     nom: "Repos GitHub"
     emoji: "🐙"
     queries:
-      - "trending GitHub repository open source release 2026"
+      - "trending GitHub repository open source release"
       - "new open source tool developer GitHub launch"
 
   - id: tech
     nom: "Tech"
     emoji: "💻"
     queries:
-      - "technology news product launch software 2026"
+      - "technology news product launch software developer"
       - "developer tools programming language framework release"

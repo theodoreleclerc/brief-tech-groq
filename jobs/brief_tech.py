@@ -31,11 +31,11 @@ logging.basicConfig(
 logger = logging.getLogger("brief_tech")
 
 
-def run(session: str, dry_run: bool):
+def run(session: str, dry_run: bool, force: bool = False):
     aujourd_hui = date.today()
     logger.info(f"=== Brief Tech — {aujourd_hui} — {session} ===")
 
-    if not dry_run and deja_envoye(aujourd_hui, session):
+    if not dry_run and not force and deja_envoye(aujourd_hui, session):
         logger.info("Brief déjà envoyé aujourd'hui pour cette session — arrêt.")
         return
 
@@ -75,13 +75,14 @@ def main():
     parser = argparse.ArgumentParser(description="Brief tech quotidien")
     parser.add_argument("session", choices=["morning", "evening"])
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--force", action="store_true", help="Régénère même si déjà envoyé aujourd'hui")
     parser.add_argument("--resend", action="store_true", help="Renvoie le dernier brief sans régénérer")
     args = parser.parse_args()
 
     if args.resend:
         renvoyer_dernier_brief(args.session)
     else:
-        run(args.session, args.dry_run)
+        run(args.session, args.dry_run, args.force)
 
 
 if __name__ == "__main__":
